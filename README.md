@@ -99,6 +99,13 @@ dir    = sin(pitch)·up    + cos(pitch)·hdgVec
 
 自绘 RGBA 像素缓冲（`PlotBuffer` 光栅化 + `PlotCanvas` 做坐标映射、1/2/5×10ⁿ 刻度、网格、折线、标记），每次重绘只调一次 `GUI.DrawTexture`。刻度和图例文字用 `GUI.Label` 叠在图上，跟随游戏 UI 缩放。数据或样式变化时才重建纹理。
 
+### 飞行实例
+<img width="636" height="497" alt="屏幕截图 2026-11-26 220728" src="https://github.com/user-attachments/assets/2df7ddcb-edaf-4c9e-bf8c-65e99b173f6a" />
+<img width="641" height="496" alt="屏幕截图 2026-11-26 220737" src="https://github.com/user-attachments/assets/7c427998-3cde-4f46-9b47-782b1502c505" />
+<img width="641" height="497" alt="屏幕截图 2026-11-26 220743" src="https://github.com/user-attachments/assets/d6760c14-7e79-4117-aeff-a1ba4cadd693" />
+<img width="641" height="502" alt="屏幕截图 2026-11-26 220749" src="https://github.com/user-attachments/assets/14a03675-c6d6-4aee-a4e6-7c143a3400d0" />
+
+
 ## 目录结构
 
 ```
