@@ -69,6 +69,12 @@ namespace MyFirstMod
         // ---- 飞行跟随 ----
         private bool   _followAscent;
         private string _followNote = "";
+        private string _profileNote = "";
+
+        // ---- 参数预设 ----
+        private string _presetName = "";
+        private string _presetNote = "";
+        private string _lastVesselName = "";
 
         /// <summary>最近一次计算的结果包（没算过就是 null），绘图窗口直接读它</summary>
         public TrajectoryRun LastRun { get; private set; }
@@ -110,6 +116,35 @@ namespace MyFirstMod
             ReadValue(node, "turnEnd2S",    _turnEnd2S);
         }
 
+        // ---------------------------------------------------------------- 参数预设
+
+        /// <summary>把六个转向参数存到以输入框命名的文件</summary>
+        private void SavePreset()
+        {
+            var node = new ConfigNode("ASCENTPARAMS");
+
+            SaveTo(node);
+
+            _presetNote = AscentPresets.TrySave(_presetName, node, out string path, out string error)
+                ? "已保存: " + System.IO.Path.GetFileName(path)
+                : "保存失败: " + error;
+        }
+
+        /// <summary>从输入框命名的文件读回六个转向参数</summary>
+        private void LoadPreset()
+        {
+            ConfigNode node = AscentPresets.TryLoad(_presetName, out string path, out string error);
+
+            if (node == null)
+            {
+                _presetNote = "读取失败: " + error;
+                return;
+            }
+
+            LoadFrom(node);
+            _presetNote = "已读取: " + System.IO.Path.GetFileName(path);
+        }
+
         private static void ReadValue(ConfigNode node, string key, EditableDouble field)
         {
             string text = node.GetValue(key);
@@ -136,6 +171,34 @@ namespace MyFirstMod
             _includeSecondStage = GUILayout.Toggle(_includeSecondStage, "包含第二级（助推器 → 芯级）");
             _useYawAxis         = GUILayout.Toggle(_useYawAxis, "转向轴用偏航（双助推器侧向转向）");
             _writeDebug         = GUILayout.Toggle(_writeDebug, "输出调试文件（每步一行）");
+
+            // ---- 参数预设：按名字存/取 ----
+            GUILayout.Label("── 参数预设 ──");
+
+            string vesselName = FlightGlobals.ActiveVessel != null
+                ? AscentPresets.Sanitize(FlightGlobals.ActiveVessel.vesselName)
+                : "";
+
+            if (string.IsNullOrEmpty(_presetName))
+                _presetName = vesselName;
+            else if (_presetName == _lastVesselName)
+                _presetName = vesselName;      // 没手动改过就跟着当前飞船走
+
+            _lastVesselName = vesselName;
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("配置名", GUILayout.Width(60));
+            _presetName = GUILayout.TextField(_presetName, 32);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("保存")) SavePreset();
+            if (GUILayout.Button("读取")) LoadPreset();
+            GUILayout.EndHorizontal();
+
+            if (!string.IsNullOrEmpty(_presetNote))
+                GUILayout.Label(_presetNote);
+
             GUILayout.EndVertical();
 
             // ---- 状态 / 结果 ----
@@ -173,6 +236,9 @@ namespace MyFirstMod
 
             if (!string.IsNullOrEmpty(_debugFile))
                 GUILayout.Label("调试: " + _debugFile);
+
+            if (!string.IsNullOrEmpty(_profileNote))
+                GUILayout.Label(_profileNote);
 
             if (!string.IsNullOrEmpty(_debugNote))
                 GUILayout.Label(_debugNote, GuiUtils.OrangeLabel);
@@ -555,6 +621,11 @@ namespace MyFirstMod
                 _run.Burnout     = _burnout;
                 _run.BurnoutTime = t;
                 LastRun          = _run;
+
+                // 写弹道文件给改装过的 MechJeb2 读取
+                _profileNote = AscentProfileFile.TrySave(_run, vessel, out _, out string profileError)
+                    ? "弹道文件: " + AscentProfileFile.FileName + $"（{_run.PitchDeg.Count} 点 / {t:F1}s）"
+                    : "弹道文件写入失败: " + profileError;
 
                 // 武装真实飞行录像：起飞后每 0.1 s 记一个点，到上升段总时间为止
                 if (MyFirstModAddon.Instance != null)
