@@ -4,6 +4,8 @@ KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，�
 
 依赖 **MechJeb2**（读取分级数据、借用姿态控制器）和 **FerramAerospaceResearch**（气动）。
 
+**在此处提供一个MJ的PVG修改版本，可搭配使用：[wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md](https://github.com/wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md)**
+
 ## 功能
 
 **弹道计算**（F7）
@@ -20,6 +22,8 @@ KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，�
 - 标记：起点、级间分离、最大动压（Max-Q）、关机
 
 **飞行跟随**
+
+**该功能已弃用，转由MJ实现：[wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md](https://github.com/wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md)**
 
 - 按算出来的俯仰角剖面控制姿态，姿态环由 MechJeb2 提供
 - 分三段：竖直段 pitch 固定 90°、heading 90°；之后 pitch 跟剖面、heading 仍 90°；第二段转向开始后 heading 改为跟随速度方位
