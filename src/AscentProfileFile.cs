@@ -8,16 +8,16 @@ namespace MyFirstMod
     /// <summary>
     /// 把算好的弹道写成一个"弹道文件"，供改装过的 MechJeb2 读取。
     ///
-    /// 位置固定为 GameData/AscentPlanner/Profiles/ascent_profile.cfg，内容和 MJ 侧的
+    /// 位置固定为 GameData/AscentPlanner/Plugins/PluginData/ascent_profile.cfg，内容和 MJ 侧的
     /// MechJebAscentProfile 一一对应：俯仰角表（每 0.1 s 一个点）、总时长、分级号、飞船名。
     /// </summary>
     public static class AscentProfileFile
     {
-        public const string FolderName = "Profiles";
+        public const string FolderName = "PluginData";
         public const string FileName   = "ascent_profile.cfg";
 
         public static string FilePath =>
-            Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "AscentPlanner", FolderName, FileName);
+            Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "AscentPlanner", "Plugins", FolderName, FileName);
 
         /// <summary>写入弹道文件；失败时返回 false 并给出原因（不影响弹道计算本身）</summary>
         public static bool TrySave(TrajectoryRun run, Vessel vessel, out string path, out string error)

@@ -20,6 +20,7 @@ namespace MyFirstMod
         private ApplicationLauncherButton _button;
         private TrajectoryWindow          _window;
         private TrajectoryPlotWindow      _plotWindow;
+        private bool _showUI = true;
 
         public TrajectoryWindow     Trajectory => _window;
         public TrajectoryPlotWindow Plot       => _plotWindow;
@@ -45,6 +46,8 @@ namespace MyFirstMod
         {
             GameEvents.onGUIApplicationLauncherReady.Add(OnLauncherReady);
             GameEvents.onGUIApplicationLauncherDestroyed.Add(OnLauncherDestroyed);
+            GameEvents.onShowUI.Add(OnShowUI);
+            GameEvents.onHideUI.Add(OnHideUI);
 
             if (ApplicationLauncher.Ready) OnLauncherReady();
         }
@@ -53,6 +56,8 @@ namespace MyFirstMod
         {
             GameEvents.onGUIApplicationLauncherReady.Remove(OnLauncherReady);
             GameEvents.onGUIApplicationLauncherDestroyed.Remove(OnLauncherDestroyed);
+            GameEvents.onShowUI.Remove(OnShowUI);
+            GameEvents.onHideUI.Remove(OnHideUI);
 
             RemoveButton();
             Follower.Stop();
@@ -79,9 +84,15 @@ namespace MyFirstMod
 
         private void OnGUI()
         {
+            if (!_showUI) return;
+
             _window.Draw();
             _plotWindow.Draw();
         }
+
+        private void OnShowUI() => _showUI = true;
+
+        private void OnHideUI() => _showUI = false;
 
         // ---- 工具栏 ----
 
