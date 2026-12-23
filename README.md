@@ -1,4 +1,4 @@
-﻿# AscentPlanner
+# AscentPlanner
 
 KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，把「速度倾角 + 攻角」合成俯仰角剖面，飞行时按这个剖面控制姿态；同时把真实飞行轨迹叠在参考曲线上做对比。
 
@@ -168,7 +168,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
 ```
 
-把 `GameData\AscentPlanner` 整个目录镜像进 KSP（`-Ksp` 参数指定安装路径），保留 `settings.cfg` 和 `TrajectoryDebug\`。KSP 正在运行时脚本会拒绝执行；改完 DLL 需要重启游戏才会重新加载。
+把 `GameData\AscentPlanner` 整个目录镜像进 KSP（`-Ksp` 参数指定安装路径），保留 `Plugins\PluginData\`（窗口设置、参数预设、弹道文件、调试 CSV）。KSP 正在运行时脚本会拒绝执行；改完 DLL 需要重启游戏才会重新加载。
 
 ## 使用
 
@@ -176,7 +176,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
 2. 进飞行场景，F7 打开弹道窗口，设好转向参数，点「计算弹道」
 3. F8 打开曲线窗口看参考弹道；起飞后真实轨迹会以另一种颜色叠加进来
 4. 勾上「按俯仰角剖面跟随」，正常点火起飞，插件接管姿态直到预定飞行时间
-5. 需要事后分析时勾选「输出调试文件」，仿真与实飞数据分别写到 `GameData/AscentPlanner/TrajectoryDebug/` 下的 CSV
+5. 需要事后分析时勾选「输出调试文件」，仿真与实飞数据分别写到 `GameData/AscentPlanner/Plugins/PluginData/TrajectoryDebug/` 下的 CSV
 
 ## 许可
 

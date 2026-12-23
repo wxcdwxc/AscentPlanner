@@ -14,7 +14,7 @@ namespace MyFirstMod
     /// 积分用协程分帧跑（每帧约 25 ms），所以算几秒也不会把游戏卡住。
     ///
     /// 勾上"输出调试文件"时，每一步积分都往
-    ///   GameData/AscentPlanner/TrajectoryDebug/trajectory_时间戳.csv
+    ///   GameData/AscentPlanner/Plugins/PluginData/TrajectoryDebug/trajectory_时间戳.csv
     /// 写一行：状态量、角度（度）、推力/阻力/升力、动压、密度、气压、各加速度分量、攻角。
     /// </summary>
     public class TrajectoryWindow : DisplayModule

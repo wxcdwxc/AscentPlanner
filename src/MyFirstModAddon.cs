@@ -8,7 +8,7 @@ namespace MyFirstMod
     /// <summary>
     /// 插件入口（Flight 场景）：
     ///  - 工具栏按钮 / F7 开关弹道窗口
-    ///  - 窗口位置存到 GameData/AscentPlanner/settings.cfg
+    ///  - 窗口位置存到 GameData/AscentPlanner/Plugins/PluginData/settings.cfg
     /// </summary>
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class MyFirstModAddon : MonoBehaviour
@@ -32,7 +32,7 @@ namespace MyFirstMod
         public readonly FlightRecorder Recorder = new FlightRecorder();
 
         private static string ConfigPath =>
-            Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "AscentPlanner", "settings.cfg");
+            Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "AscentPlanner", "Plugins", "PluginData", "settings.cfg");
 
         private void Awake()
         {

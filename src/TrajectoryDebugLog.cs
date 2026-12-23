@@ -8,7 +8,7 @@ namespace MyFirstMod
     /// <summary>
     /// 把积分过程逐步写成 CSV，用来和游戏里的真实飞行逐秒对照，定位"算出来和实际差很多"到底差在哪。
     ///
-    /// 文件位置：&lt;KSP 根目录&gt;/GameData/AscentPlanner/TrajectoryDebug/trajectory_yyyyMMdd_HHmmss.csv
+    /// 文件位置：&lt;KSP 根目录&gt;/GameData/AscentPlanner/Plugins/PluginData/TrajectoryDebug/trajectory_yyyyMMdd_HHmmss.csv
     /// 编码：UTF-8 带 BOM（Excel 直接双击打开，中文表头不乱码）
     ///
     /// 文件结构：
@@ -75,7 +75,7 @@ namespace MyFirstMod
 
             try
             {
-                string dir = Path.Combine(ModRoot(), "GameData", "AscentPlanner", FolderName);
+                string dir = Path.Combine(ModRoot(), "GameData", "AscentPlanner", "Plugins", "PluginData", FolderName);
                 Directory.CreateDirectory(dir);
 
                 string name = "trajectory_" +

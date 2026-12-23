@@ -12,7 +12,7 @@ namespace MyFirstMod
     /// 一直到"飞行时间 &gt; 上升段总时间"为止。
     ///
     /// 数据给 <see cref="TrajectoryPlotWindow"/> 叠在参考弹道上对比；勾了"输出调试文件"时
-    /// 同时写一份 CSV 到 GameData/AscentPlanner/TrajectoryDebug/flight_*.csv，方便事后对比。
+    /// 同时写一份 CSV 到 GameData/AscentPlanner/Plugins/PluginData/TrajectoryDebug/flight_*.csv，方便事后对比。
     ///
     /// 判断点火/离地用 KSP 的 situation + LiftedOff()，时间用 missionTime（自起飞）。
     /// </summary>
@@ -202,7 +202,7 @@ namespace MyFirstMod
             try
             {
                 string dir = Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "AscentPlanner",
-                                          TrajectoryDebugLog.FolderName);
+                                          "Plugins", "PluginData", TrajectoryDebugLog.FolderName);
                 Directory.CreateDirectory(dir);
 
                 _filePath = Path.Combine(dir,
