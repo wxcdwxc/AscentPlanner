@@ -1,8 +1,8 @@
 # AscentPlanner
 
-KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，把「速度倾角 + 攻角」合成俯仰角剖面，飞行时按这个剖面控制姿态；同时把真实飞行轨迹叠在参考曲线上做对比。
+KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，把「速度倾角 + 攻角」合成俯仰角剖面并输出给配套的 MechJeb2 修改版；同时把真实飞行轨迹叠在参考曲线上做对比。
 
-依赖 **MechJeb2**（读取分级数据、借用姿态控制器）和 **FerramAerospaceResearch**（气动）。
+依赖 **MechJeb2**（读取分级数据）和 **FerramAerospaceResearch**（气动）。
 
 **在此处提供一个MJ的PVG修改版本，可搭配使用：[wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md](https://github.com/wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md)**
 
@@ -20,14 +20,6 @@ KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，�
 - 四种曲线：高度-水平距离、倾角-时间、动压-时间、攻角-时间
 - 颜色、线宽、虚线、网格、标记、图例都可调
 - 标记：起点、级间分离、最大动压（Max-Q）、关机
-
-**飞行跟随**
-
-**该功能已弃用，转由MJ实现：[wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md](https://github.com/wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md)**
-
-- 按算出来的俯仰角剖面控制姿态，姿态环由 MechJeb2 提供
-- 分三段：竖直段 pitch 固定 90°、heading 90°；之后 pitch 跟剖面、heading 仍 90°；第二段转向开始后 heading 改为跟随速度方位
-- 到达预定飞行时间自动停止，交还姿态通道；只占用姿态，不发油门和分级指令
 
 **真实轨迹**
 
@@ -67,7 +59,7 @@ f2(t) = α_m2·(cos(2π·(t − t_start)/T) − 1)/2                T = t_end �
 
 f1 从 0 平滑压头再回中，峰值正好是 −α_m；f2 是一次完整的余弦压头-回中，峰值 −α_m2。
 
-飞行跟随用的俯仰角剖面由「俯仰角 = 速度倾角 θ + 攻角 α」逐 0.1 s 生成，t 从起飞算起。
+写给配套 MechJeb2 修改版的俯仰角剖面由「俯仰角 = 速度倾角 θ + 攻角 α」逐 0.1 s 生成，t 从起飞算起。
 
 ### 大气与气动
 
@@ -81,23 +73,6 @@ f1 从 0 平滑压头再回中，峰值正好是 −α_m；f2 是一次完整的
 - MechJeb2 的 `StageStats` 同时给出真空和大气两份统计；同一级可能被拆成多段，所以按 `KSPStage + 初始质量最接近` 配对取段
 - 采用的海平面推力与「海平面推重比」互为自检：`T_sl = TWR·g0·GeeASL·m0`，两者差超过 2% 会在日志和 CSV 里标注
 - 另外直接向发动机模块要一次推力（有喷管解算器用解算器，原版发动机用 `atmosphereCurve` 的 Isp 比）做第二重核对，只报警不覆盖
-
-### 姿态控制
-
-目标方向向量（heading 90° = 正东）：
-
-```
-hdgVec = sin(heading)·east + cos(heading)·north
-dir    = sin(pitch)·up    + cos(pitch)·hdgVec
-```
-
-交给 MechJeb2 的姿态控制器：`attitudeTo(dir, AttitudeReference.INERTIAL_COT, 本模块)` 加三轴开关。力矩分配、作动器饱和、推力轴偏移补偿都由 MJ 负责，插件本身不写控制律。
-
-### 时间基准
-
-- 不使用 `vessel.launchTime` 换算的飞行时间（它可能落后于真实点火时刻）
-- 用「上升段总时间 − 剩余燃烧时间」得到模型时间：剩余时间来自 MJ 的 `StageStats`，把当前级及后续级的 `DeltaTime` 累加（按级号过滤，排除上面级）
-- 该数据 10 Hz 刷新，两次刷新之间用帧时间线性外推，所以每帧都有平滑的 t，燃料烧掉多少就对应多少模型时间
 
 ### 曲线绘制
 
@@ -125,7 +100,6 @@ AscentPlanner/
 │  ├─ AscentAero.cs             气动 / 大气接口（FAR 探针）
 │  ├─ EngineThrustProbe.cs      发动机推力交叉核对
 │  ├─ MjStageSource.cs          MechJeb2 分级数据
-│  ├─ AscentFollower.cs         飞行跟随（借 MJ 姿态控制）
 │  ├─ FlightRecorder.cs         真实轨迹记录
 │  ├─ TrajectoryRun.cs          一次计算的结果包
 │  ├─ TrajectoryWindow.cs       弹道计算窗口（F7）
@@ -172,11 +146,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
 
 ## 使用
 
-1. 装好 MechJeb2 与 FAR，飞行器上要有 MechJeb 部件（姿态控制器由它提供）
+1. 装好 MechJeb2 与 FAR，飞行器上要有 MechJeb 部件（分级数据由它提供）
 2. 进飞行场景，F7 打开弹道窗口，设好转向参数，点「计算弹道」
 3. F8 打开曲线窗口看参考弹道；起飞后真实轨迹会以另一种颜色叠加进来
-4. 勾上「按俯仰角剖面跟随」，正常点火起飞，插件接管姿态直到预定飞行时间
-5. 需要事后分析时勾选「输出调试文件」，仿真与实飞数据分别写到 `GameData/AscentPlanner/Plugins/PluginData/TrajectoryDebug/` 下的 CSV
+4. 需要事后分析时勾选「输出调试文件」，仿真与实飞数据分别写到 `GameData/AscentPlanner/Plugins/PluginData/TrajectoryDebug/` 下的 CSV
 
 ## 许可
 

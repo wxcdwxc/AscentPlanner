@@ -66,9 +66,6 @@ namespace MyFirstMod
         // ---- 画图用的结果包 ----
         private TrajectoryRun _run;
 
-        // ---- 飞行跟随 ----
-        private bool   _followAscent;
-        private string _followNote = "";
         private string _profileNote = "";
 
         // ---- 参数预设 ----
@@ -260,64 +257,7 @@ namespace MyFirstMod
                 if (plot != null) plot.Show();
             }
             GUI.enabled = true;
-
-            // ---- 飞行跟随：按规划好的 α(t) 走，姿态交给 MJ ----
-            AscentFollower follower = MyFirstModAddon.Instance != null ? MyFirstModAddon.Instance.Follower : null;
-
-            if (follower != null)
-                _followAscent = follower.Active;      // 跟随可能自己停（换船/未加载），以实际状态为准
-
-            bool followWanted = GUILayout.Toggle(_followAscent, "按俯仰角剖面跟随（借 MJ 姿态控制）");
-            if (followWanted != _followAscent)
-            {
-                _followAscent = followWanted;
-
-                if (followWanted) StartFollow();
-                else StopFollow();
-            }
-
-            if (follower != null && follower.Active)
-                GUILayout.Label(follower.Status, GuiUtils.GreenLabel);
-            else if (!string.IsNullOrEmpty(_followNote))
-                GUILayout.Label(_followNote, GuiUtils.OrangeLabel);
-            else if (follower != null && follower.Status != "未跟随")
-                GUILayout.Label(follower.Status);       // 例如"已到预定飞行时间，停止跟随"
-
             GUILayout.EndVertical();
-        }
-
-        /// <summary>开始跟随：把最近一次计算用的 α(t) 交给 AscentFollower</summary>
-        private void StartFollow()
-        {
-            AscentFollower follower = MyFirstModAddon.Instance != null ? MyFirstModAddon.Instance.Follower : null;
-            if (follower == null)
-            {
-                _followAscent = false;
-                _followNote   = "宿主未就绪";
-                return;
-            }
-
-            if (LastRun == null || LastRun.PitchDeg.Count < 2)
-            {
-                _followAscent = false;
-                _followNote   = "先算一次弹道，才有俯仰角剖面";
-                return;
-            }
-
-            if (!follower.Start(FlightGlobals.ActiveVessel, LastRun, this, out string error))
-            {
-                _followAscent = false;
-                _followNote   = error;
-                return;
-            }
-
-            _followNote = "";
-        }
-
-        private void StopFollow()
-        {
-            if (MyFirstModAddon.Instance != null)
-                MyFirstModAddon.Instance.Follower.Stop();
         }
 
         private static void Row(string key, string value)
@@ -498,9 +438,7 @@ namespace MyFirstMod
             {
                 StageCount       = plan.Stages.Count,
                 Source           = message,
-                TurnStartS       = turnStart,
                 LastKspStage     = plan.Stages[plan.Stages.Count - 1].KSPStage,
-                SecondTurnStartS = turnStart2,
                 StepSeconds      = STEP_SECONDS
             };
 

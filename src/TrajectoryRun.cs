@@ -26,17 +26,8 @@ namespace MyFirstMod
         public int    StageCount = 1;
         public string Source     = "";
 
-        /// <summary>第一段转向的开始时间（s，自起飞）；跟随时之前一律竖直向上（pitch 90）</summary>
-        public double TurnStartS;
-
-        /// <summary>
-        /// 上升段最后一个分级的 KSP 级号。飞行中从 MJ 的 VacStats 累加剩余燃烧时间时，
-        /// 只算 KSPStage ≥ 这个值的段，避免把上面级也算进来。
-        /// </summary>
+        /// <summary>上升段最后一个分级的 KSP 级号，写入弹道文件供 MJ 判断上升段范围。</summary>
         public int LastKspStage;
-
-        /// <summary>第二段转向的开始时间（s，自起飞）；之后 heading 改为跟随速度方位</summary>
-        public double SecondTurnStartS;
 
         /// <summary>
         /// 俯仰角剖面（度），下标 i 对应 t = i × <see cref="StepSeconds"/>。

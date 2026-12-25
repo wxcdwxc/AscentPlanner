@@ -25,9 +25,6 @@ namespace MyFirstMod
         public TrajectoryWindow     Trajectory => _window;
         public TrajectoryPlotWindow Plot       => _plotWindow;
 
-        /// <summary>按 α(t) 剖面跟随（借 MJ 姿态控制器），每物理帧由 FixedUpdate 驱动</summary>
-        public readonly AscentFollower Follower = new AscentFollower();
-
         /// <summary>真实飞行录像（给绘图窗口叠曲线 + 可选写文件）</summary>
         public readonly FlightRecorder Recorder = new FlightRecorder();
 
@@ -60,7 +57,6 @@ namespace MyFirstMod
             GameEvents.onHideUI.Remove(OnHideUI);
 
             RemoveButton();
-            Follower.Stop();
             Recorder.Disarm();
             Save();
 
@@ -78,7 +74,6 @@ namespace MyFirstMod
 
         private void FixedUpdate()
         {
-            Follower.FixedUpdate();
             Recorder.FixedUpdate();
         }
 
