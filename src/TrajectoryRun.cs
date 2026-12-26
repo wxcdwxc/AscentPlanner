@@ -23,8 +23,7 @@ namespace MyFirstMod
         /// <summary>按时间升序的采样（T 为全局时间 s）</summary>
         public readonly List<PlotSample> Samples = new List<PlotSample>();
 
-        public int    StageCount = 1;
-        public string Source     = "";
+        public int StageCount = 1;
 
         /// <summary>上升段最后一个分级的 KSP 级号，写入弹道文件供 MJ 判断上升段范围。</summary>
         public int LastKspStage;

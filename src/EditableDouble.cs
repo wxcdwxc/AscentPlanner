@@ -42,39 +42,4 @@ namespace MyFirstMod
 
         public static implicit operator double(EditableDouble d) => d.Val;
     }
-
-    /// <summary>整数版，给“级数 / 采样数”这类参数用</summary>
-    public class EditableInt
-    {
-        private string _text;
-        private int    _val;
-
-        public EditableInt(int value = 0)
-        {
-            _val = value;
-        }
-
-        public int Val
-        {
-            get => _val;
-            set
-            {
-                if (_val == value) return;
-                _val  = value;
-                _text = null;
-            }
-        }
-
-        public string Text
-        {
-            get => _text ?? (_text = _val.ToString(CultureInfo.CurrentCulture));
-            set
-            {
-                if (value == _text) return;
-                _text = value;
-                if (int.TryParse(value, NumberStyles.Integer, CultureInfo.CurrentCulture, out int parsed))
-                    _val = parsed;
-            }
-        }
-    }
 }

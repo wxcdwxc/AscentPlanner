@@ -436,10 +436,9 @@ namespace MyFirstMod
             // 画图用的结果包（1 s 一个采样点 + 关键时刻）
             _run = new TrajectoryRun
             {
-                StageCount       = plan.Stages.Count,
-                Source           = message,
-                LastKspStage     = plan.Stages[plan.Stages.Count - 1].KSPStage,
-                StepSeconds      = STEP_SECONDS
+                StageCount   = plan.Stages.Count,
+                LastKspStage = plan.Stages[plan.Stages.Count - 1].KSPStage,
+                StepSeconds  = STEP_SECONDS
             };
 
             // 俯仰角剖面：下标 i ↔ t = i × 0.1 s，初值 = 90°（垂直上升）

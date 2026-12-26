@@ -31,7 +31,6 @@ namespace MyFirstMod
 
         private readonly List<Segment> _segments = new List<Segment>();
 
-        public IReadOnlyList<Segment> Segments => _segments;
         public bool IsValid => _segments.Count > 0;
 
         public static string DefaultPath =>
@@ -113,22 +112,5 @@ namespace MyFirstMod
             return _segments[i];
         }
 
-        /// <summary>某高度的标高 H，m</summary>
-        public double ScaleHeight(double altitude)
-        {
-            if (_segments.Count == 0) return 0;
-            return SegmentFor(altitude).ScaleHeight;
-        }
-
-        /// <summary>把 6 段参数打到日志里，方便进游戏核对</summary>
-        public void LogSegments()
-        {
-            Debug.Log($"[MyFirstMod] 大气模型 {Name}, maxAltitude={MaxAltitude:F0} m, {_segments.Count} 段");
-            for (int i = 0; i < _segments.Count; i++)
-            {
-                Segment s = _segments[i];
-                Debug.Log($"[MyFirstMod]   段{i + 1}: h0={s.Altitude:F0} m  rho0={s.Density:E4} kg/m^3  H={s.ScaleHeight:F1} m");
-            }
-        }
     }
 }

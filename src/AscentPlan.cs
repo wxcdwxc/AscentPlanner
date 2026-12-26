@@ -17,10 +17,6 @@ namespace MyFirstMod
 
         public readonly List<AscentInputs> Stages = new List<AscentInputs>();
 
-        public bool   IncludeSecondStage;
-        public bool   Captured;
-        public string Source = "";
-
         public double TotalBurnTime
         {
             get
@@ -85,7 +81,7 @@ namespace MyFirstMod
                 ? vessel.mainBody.Radius
                 : 6370000.0;      // 拿不到就退回 diqiu 半径，至少不会算崩
 
-            plan = new AscentPlan { IncludeSecondStage = includeSecondStage };
+            plan = new AscentPlan();
 
             for (int i = 0; i < need; i++)
             {
@@ -106,13 +102,12 @@ namespace MyFirstMod
                 plan.Stages.Add(stage);
             }
 
-            plan.Captured = true;
-            plan.Source   = need == 1
+            string source = need == 1
                 ? $"分级 KSP#{usable[0].KSPStage}（Δv {usable[0].DeltaV:F0} m/s）"
                 : $"分级 KSP#{usable[0].KSPStage} → KSP#{usable[1].KSPStage}" +
                   $"（Δv {usable[0].DeltaV:F0} / {usable[1].DeltaV:F0} m/s）";
 
-            message = plan.Source + $"，大气来源：{atmosphere.Status}";
+            message = source + $"，大气来源：{atmosphere.Status}";
             return true;
         }
 

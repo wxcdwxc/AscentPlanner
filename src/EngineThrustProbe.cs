@@ -8,7 +8,6 @@ namespace MyFirstMod
     /// <summary>一台发动机在某级里的推力信息（kN）</summary>
     public struct EngineThrust
     {
-        public string Module;    // 模块类型名，便于排查
         public double VacKN;
         public double SlKN;
         public bool   FromSolver; // 用的是发动机自己的解算器（RO/RF），不是 cfg 里的 atmosphereCurve
@@ -168,7 +167,6 @@ namespace MyFirstMod
             double vacKn = engine.maxThrust * pct;
             if (!(vacKn > 0)) return false;
 
-            result.Module = engine.GetType().Name;
             result.VacKN  = vacKn;
 
             // ① 发动机自己的解算器（RO / SolverEngines）：取两个气压点的比值

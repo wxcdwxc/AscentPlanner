@@ -21,7 +21,6 @@ namespace MyFirstMod
         // ---- MJ「Δv 统计」窗口里显示的那些量 ----
         public double SlTWR;      // 海平面推重比（窗口里那一列）
         public double VacTWR;     // 真空推重比
-        public double SlStartMass;// 对应的 atmo 段的初始质量 t（用来核对是不是同一段）
         public double GeeASL;     // 算 TWR 用的重力倍数
     }
 
@@ -132,7 +131,6 @@ namespace MyFirstMod
                     SlThrust  = found ? sl.Thrust : double.NaN, // 海平面行缺失时给 NaN，UI 显示 "--"
                     SlTWR     = found ? sl.StartTWR(geeASL) : double.NaN,
                     VacTWR    = vac.StartTWR(geeASL),
-                    SlStartMass = found ? sl.StartMass : double.NaN,
                     GeeASL      = geeASL
                 });
             }

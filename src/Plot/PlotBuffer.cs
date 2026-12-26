@@ -12,24 +12,6 @@ namespace MyFirstMod
             R = r; G = g; B = b; A = a;
         }
 
-        public static PlotColor FromHex(string hex)
-        {
-            string h = hex.TrimStart('#');
-            if (h.Length < 6) return new PlotColor(255, 255, 255);
-
-            byte r = Convert.ToByte(h.Substring(0, 2), 16);
-            byte g = Convert.ToByte(h.Substring(2, 2), 16);
-            byte b = Convert.ToByte(h.Substring(4, 2), 16);
-
-            return new PlotColor(r, g, b, 255);
-        }
-
-        /// <summary>同色但换透明度（0~1）</summary>
-        public PlotColor WithAlpha(double alpha)
-        {
-            int a = (int)Math.Round(Math.Min(Math.Max(alpha, 0.0), 1.0) * 255.0);
-            return new PlotColor(R, G, B, (byte)a);
-        }
     }
 
     public struct PlotPointD

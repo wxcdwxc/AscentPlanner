@@ -55,11 +55,5 @@ namespace MyFirstMod
 
             return t => first(t) + second(t);
         }
-
-        /// <summary>恒定攻角</summary>
-        public static Func<double, double> Constant(double alphaRad) => _ => alphaRad;
-
-        /// <summary>不转向</summary>
-        public static Func<double, double> Zero => _ => 0.0;
     }
 }

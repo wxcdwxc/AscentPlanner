@@ -4,7 +4,7 @@ KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，�
 
 依赖 **MechJeb2**（读取分级数据）和 **FerramAerospaceResearch**（气动）。
 
-**在此处提供一个MJ的PVG修改版本，可搭配使用：[wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md](https://github.com/wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md)**
+**在此处提供一个MJ的PVG修改版本，可搭配使用，用于跟踪上升轨迹：[wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md](https://github.com/wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md)**
 
 ## 功能
 
@@ -112,7 +112,7 @@ AscentPlanner/
 │  ├─ GuiUtils.cs / EditableDouble.cs
 │  ├─ MyFirstModAddon.cs        入口：工具栏按钮 / F7 / F8 / 设置存取
 │  ├─ AssemblyInfo.cs
-│  └─ MainWindow.cs / SettingsWindow.cs / StageAeroWindow.cs / FarAeroProbe.cs
+│  └─ SettingsWindow.cs / StageAeroWindow.cs / FarAeroProbe.cs
 │                               早期实验窗口，未接入当前 UI
 └─ GameData/AscentPlanner/
    ├─ Plugins/AscentPlanner.dll

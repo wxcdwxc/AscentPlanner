@@ -22,9 +22,6 @@ namespace MyFirstMod
         /// <summary>窗口矩形（屏幕坐标，左上原点）。拖拽结果会被 GUILayout.Window 回写到这里</summary>
         public Rect WindowRect = new Rect(260f, 120f, 275f, 30f);
 
-        /// <summary>自动高度：窗口高度交给 layout，避免内容变化时留白</summary>
-        public bool AutoHeight = true;
-
         private GUI.WindowFunction _windowFunction;
 
         public abstract string GetName();

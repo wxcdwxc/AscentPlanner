@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace MyFirstMod
@@ -60,7 +59,6 @@ namespace MyFirstMod
         public bool   Captured;      // 本步是否已经记过
         public bool   Burning;       // 发动机是否在工作
         public double Time;          // s，步首时刻
-        public double MassKg;        // 实际参与计算的质量（已夹到下限之上）
         public double AlphaRad;      // 攻角（弧度）
         public double ThrustN;       // 本步的推力（已按当地气压插值）
         public double DragN;
@@ -69,7 +67,6 @@ namespace MyFirstMod
         public double DragAccel;     // D / m
         public double LiftAccel;     // L / m
         public double MassFlowKgS;   // 秒耗量（燃烧中为正值）
-        public double G;             // 本步用的重力加速度
         public double Density;       // kg/m³
         public double PressureKpa;   // kPa
         public double DynamicPressure; // 0.5 * rho * V²  Pa
@@ -86,7 +83,7 @@ namespace MyFirstMod
     /// 弹道计算需要的全部"常数"，在开始积分前一次性准备好。
     ///
     /// 关键点：发动机数据来自 MJ 的分级信息，而 RHS 每次积分会被调用几千次，
-    /// 所以这里用静态工厂 <see cref="TryCapture"/> 只读一次 MJ，之后 RHS 只访问本对象的字段，
+    /// 所以这里在弹道计算前只读一次 MJ，之后 RHS 只访问本对象的字段，
     /// 不再触碰 MechJebCore / StageStats。
     /// </summary>
     public sealed class AscentInputs
@@ -113,7 +110,7 @@ namespace MyFirstMod
 
         /// <summary>
         /// 天体半径 R（m），用于 θ 方程里的离心项 V²/(h+R)。
-        /// 和 MJ 的分级信息一样，在 <see cref="TryCapture"/> / <see cref="AscentPlan.TryCapture"/>
+        /// 和 MJ 的分级信息一样，在 <see cref="AscentPlan.TryCapture"/>
         /// 初始化时从 vessel.mainBody.Radius 传进来，RHS 里不再访问 KSP。
         /// </summary>
         public double BodyRadiusM = 6370000.0;
@@ -171,11 +168,6 @@ namespace MyFirstMod
 
         // ---- 状态 ----
         public bool Captured;
-        public string Source = "";
-
-        /// <summary>这一级已经烧掉的比例（0~1），t 是全局时间</summary>
-        public double BurnFraction(double t) =>
-            BurnTimeS > 0 ? Math.Min(Math.Max((t - StageStartTimeS) / BurnTimeS, 0.0), 1.0) : 0.0;
 
         /// <summary>这一级此刻是否还在工作（t 是全局时间）</summary>
         public bool IsBurning(double t)
@@ -220,55 +212,6 @@ namespace MyFirstMod
             return new TableAtmosphere(AtmosphereModel.LoadDefault());
         }
 
-        /// <summary>
-        /// 从 MJ 读一次分级信息，构造输入。只在这里调用 MJ。
-        /// </summary>
-        public static bool TryCapture(Vessel vessel, IAeroProvider aero, Func<double, double> alphaRad,
-            out AscentInputs inputs, out string message)
-        {
-            inputs  = null;
-            message = string.Empty;
-
-            if (vessel == null)
-            {
-                message = "没有飞行器";
-                return false;
-            }
-
-            if (!MjStageSource.Installed)
-            {
-                message = "未检测到 MechJeb2";
-                return false;
-            }
-
-            if (!MjStageSource.TryRead(vessel, out List<StageRow> rows, out string readMessage))
-            {
-                message = readMessage;
-                return false;
-            }
-
-            int index = MjStageSource.FindFirstStageIndex(rows);
-            if (index < 0)
-            {
-                message = "没有 Δv > 100 m/s 的分级";
-                return false;
-            }
-
-            inputs = FromStage(rows[index], aero, alphaRad);
-            inputs.Atmosphere          = CreateAtmosphere(vessel.mainBody);
-            inputs.SeaLevelDensityKgM3 = inputs.Atmosphere.Density(0.0);
-            inputs.SeaLevelPressureKpa = inputs.Atmosphere.Pressure(0.0);   // NaN 时自动退回密度比
-
-            if (vessel.mainBody != null && vessel.mainBody.Radius > 0)
-                inputs.BodyRadiusM = vessel.mainBody.Radius;
-
-            AscentPlan.ApplySeaLevelThrust(vessel, inputs);
-
-            message = $"使用分级 KSP#{rows[index].KSPStage}（Δv {rows[index].DeltaV:F0} m/s），" +
-                      $"大气来源：{inputs.Atmosphere.Status}";
-            return true;
-        }
-
         /// <summary>把一行 MJ 分级数据换成 SI 单位；纯数据转换，不调用任何 KSP/MJ 接口</summary>
         public static AscentInputs FromStage(StageRow stage, IAeroProvider aero, Func<double, double> alphaRad)
         {
@@ -287,8 +230,7 @@ namespace MyFirstMod
                 BurnTimeS = stage.BurnTime,
                 Aero      = aero ?? new NullAeroProvider(),
                 AlphaRad  = alphaRad ?? (_ => 0.0),
-                Captured  = true,
-                Source    = $"MJ KSP#{stage.KSPStage}"
+                Captured  = true
             };
 
             p.MassFlowKgS = ComputeMassFlow(p.Mass0Kg, p.Mass1Kg, p.BurnTimeS, p.ThrustN, p.IspS);
@@ -402,7 +344,6 @@ namespace MyFirstMod
                 detail.Captured     = true;
                 detail.Burning      = burning;
                 detail.Time         = t;
-                detail.MassKg       = m;
                 detail.AlphaRad     = alphaRad;
                 detail.ThrustN      = thrustN;
                 detail.DragN        = dragN;
@@ -411,7 +352,6 @@ namespace MyFirstMod
                 detail.DragAccel    = dragAccel;
                 detail.LiftAccel    = liftAccel;
                 detail.MassFlowKgS  = mdot;
-                detail.G            = g;
                 detail.VDot         = dy[2];
                 detail.ThetaDotRad  = dy[3];
 
@@ -438,8 +378,5 @@ namespace MyFirstMod
             return dy;
         }
 
-        /// <summary>用输入里的攻角规律调用 RHS</summary>
-        public static double[] Derivatives(double t, double[] y, AscentInputs p) =>
-            Derivatives(t, y, p.AlphaRad(t), p);
     }
 }
