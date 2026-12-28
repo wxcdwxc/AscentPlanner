@@ -2,6 +2,8 @@
 
 KSP 上升段弹道规划插件：在地面上算出一条二维上升弹道，把「速度倾角 + 攻角」合成俯仰角剖面并输出给配套的 MechJeb2 修改版；同时把真实飞行轨迹叠在参考曲线上做对比。
 
+使用说明可见wiki页面。
+
 依赖 **MechJeb2**（读取分级数据）和 **FerramAerospaceResearch**（气动）。
 
 **在此处提供一个MJ的PVG修改版本，可搭配使用，用于跟踪上升轨迹：[wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md](https://github.com/wxcdwxc/MechJeb2/blob/master/ASCENTPLANNER.md)**
